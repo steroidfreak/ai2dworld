@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id                String   @id @default(cuid())
+  displayName       String
+  role              String
+  homeBuildingId    String
+  workplaceBuildingId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  memories          Memory[]
+  outgoingRelations Relationship[] @relation("source_relations")
+  incomingRelations Relationship[] @relation("target_relations")
+}
+
+model Memory {
+  id          String   @id @default(cuid())
+  agentId     String
+  summary     String
+  importance  Int
+  tags        String[]
+  createdAt   DateTime @default(now())
+
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+}
+
+model Relationship {
+  id             String   @id @default(cuid())
+  sourceAgentId  String
+  targetAgentId  String
+  trust          Float
+  familiarity    Float
+  fear           Float
+  affinity       Float
+  suspicion      Float
+  updatedAt      DateTime @updatedAt
+
+  sourceAgent    Agent    @relation("source_relations", fields: [sourceAgentId], references: [id], onDelete: Cascade)
+  targetAgent    Agent    @relation("target_relations", fields: [targetAgentId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceAgentId, targetAgentId])
+}
+
+model WorldEvent {
+  id          String   @id @default(cuid())
+  type        String
+  title       String
+  details     String?
+  createdAt   DateTime @default(now())
+}
