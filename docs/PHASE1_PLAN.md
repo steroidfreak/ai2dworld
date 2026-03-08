@@ -10,6 +10,7 @@ The MVP is organized as a TypeScript monorepo with strict shared contracts and a
 - **Deterministic + AI split**: deterministic world rules and validation in sim-server; probabilistic cognition in `packages/agent-brain` with structured proposals only.
 - **Observer-only clients**: `apps/game-client` and `apps/dashboard` consume server state; no client-side world mutation.
 - **Bounded memory + tiered cognition**: memory pruning/summarization and 3 cognition tiers (rule-based, lightweight reasoning, full deliberation).
+- **Minimal bootstrap**: simulation starts with one autonomous character in a compact grid world and lets the LLM decide behavior from the provided first prompt.
 
 ### Runtime topology
 - **PostgreSQL**: durable simulation data (agents, memories, relationships, rumors, events, settings).
@@ -160,14 +161,14 @@ ai2dworld/
 `packages/shared-types` will define the following contract groups before downstream implementation:
 
 1. **World core contracts**
-   - `WorldState`, `WorldTick`, `GameTime`, `DayPhase`, `BuildingState`, `ZoneId`, `Position2D`
+   - `WorldState`, `WorldTick`, `GameTime`, `DayPhase`, `BuildingState`, `ZoneId`, `Position2D`, `GridWorldConfig`, `WorldCell`, `WorldItem`, `WorldEngineState`
 2. **Agent profile + dynamic state**
-   - `AgentProfile`, `AgentDynamicState`, `NeedLevels`, `Mood`, `Task`, `AgentViewModel`
+   - `AgentProfile`, `AgentDynamicState`, `NeedLevels`, `Mood`, `Task`, `AgentBubble`, `AgentViewModel`
 3. **Cognition proposal contracts**
    - `AgentIntentProposal` with required fields:
      - `intent`, `action`, `targetType`, `targetId|location`, `dialogue?`, `emotion`, `confidence`, `reasoningSummary`
 4. **Action enums and payload schemas**
-   - Actions: `move_to`, `speak_to`, `observe`, `rest`, `eat`, `work`, `trade_intent`, `investigate`, `report_rumor`, `avoid_agent`, `socialize`, `go_home`, `sleep`
+   - Actions: `think`, `roam`, `move_to`, `speak_to`, `observe`, `rest`, `eat`, `work`, `trade_intent`, `investigate`, `report_rumor`, `avoid_agent`, `socialize`, `go_home`, `sleep`
 5. **Validation and result contracts**
    - `ValidatedAction`, `RejectedActionReason`, `ActionApplicationResult`
 6. **Relationships contracts**
@@ -221,3 +222,6 @@ ai2dworld/
 - LLM usage is optional at runtime; deterministic fallbacks must preserve full simulation operation.
 - Rendering quality remains simple/functional (top-down sprites/markers), prioritizing observability over visual polish.
 - No human player accounts or controllable avatars are included in MVP.
+- The initial world should default to a small footprint (target 10x10 grid), with one character roaming autonomously and re-evaluating every in-world minute.
+- The character receives one initial user-authored prompt; there are no hardcoded personality defaults beyond contract-level validation.
+- Character thought/speech/feeling output should be exposed in a lightweight bubble UI above the character.

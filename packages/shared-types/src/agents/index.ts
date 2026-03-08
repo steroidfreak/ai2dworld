@@ -16,9 +16,18 @@ export interface Task {
   expiresAtTick?: number;
 }
 
+export type BubbleType = 'thought' | 'speech' | 'feeling';
+
+export interface AgentBubble {
+  type: BubbleType;
+  text: string;
+  createdAtTick: number;
+}
+
 export interface AgentProfile {
   id: string;
   displayName: string;
+  initialPrompt: string;
   role: string;
   homeBuildingId: string;
   workplaceBuildingId?: string;
@@ -30,6 +39,7 @@ export interface AgentDynamicState {
   mood: Mood;
   needs: NeedLevels;
   currentTask?: Task;
+  activeBubble?: AgentBubble;
 }
 
 export interface AgentViewModel {
