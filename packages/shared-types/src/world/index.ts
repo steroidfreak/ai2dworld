@@ -7,6 +7,23 @@ export interface Position2D {
   y: number;
 }
 
+export interface WorldItem {
+  id: string;
+  type: string;
+  label: string;
+}
+
+export interface WorldCell {
+  position: Position2D;
+  items: WorldItem[];
+}
+
+export interface GridWorldConfig {
+  width: number;
+  height: number;
+  cognitionIntervalMinutes: number;
+}
+
 export interface GameTime {
   tick: number;
   day: number;
@@ -27,7 +44,14 @@ export interface WorldTick {
 }
 
 export interface WorldState {
+  config: GridWorldConfig;
   tick: WorldTick;
   agents: Record<string, Position2D>;
+  cells: WorldCell[];
   buildings: BuildingState[];
+}
+
+export interface WorldEngineState {
+  world: WorldState;
+  singleCharacterId: string;
 }

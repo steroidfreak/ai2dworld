@@ -8,6 +8,29 @@ export const position2DSchema = z.object({
   y: z.number()
 });
 
+export const worldItemSchema = z.object({
+  id: z.string().min(1),
+  type: z.string().min(1),
+  label: z.string().min(1)
+});
+
+export const worldCellSchema = z.object({
+  position: position2DSchema,
+  items: z.array(worldItemSchema)
+});
+
+export const gridWorldConfigSchema = z.object({
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  cognitionIntervalMinutes: z.number().int().positive()
+});
+
+export const agentBubbleSchema = z.object({
+  type: z.enum(['thought', 'speech', 'feeling']),
+  text: z.string().min(1),
+  createdAtTick: z.number().int().nonnegative()
+});
+
 export const actionTypeSchema = z.enum(ACTION_TYPES);
 
 export const agentIntentProposalSchema = z

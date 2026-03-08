@@ -1,6 +1,8 @@
 import type { Position2D } from '../world/index.js';
 
 export const ACTION_TYPES = [
+  'think',
+  'roam',
   'move_to',
   'speak_to',
   'observe',
